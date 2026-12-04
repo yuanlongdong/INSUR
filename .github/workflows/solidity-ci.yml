@@ -17,5 +17,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev
       - run: npm run compile
       - run: npm test
