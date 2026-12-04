@@ -22,13 +22,11 @@ async function main() {
   // Treasury: use deployer by default, override with TREASURY_ADDRESS env
   const treasuryAddress = process.env.TREASURY_ADDRESS || deployer.address;
 
-  // Tax rates: default 3% buy, 5% sell, override with env vars
-  const buyTaxBps = Number(process.env.BUY_TAX_BPS || '300');  // 3%
-  const sellTaxBps = Number(process.env.SELL_TAX_BPS || '500'); // 5%
-
-  if (buyTaxBps > 1000 || sellTaxBps > 1000) {
-    throw new Error('Tax rate cannot exceed 1000 bps (10%)');
-  }
+  // Buy and sell taxes are fixed at 0% for this release.
+  const buyTaxBps = 0;
+  const sellTaxBps = 0;
+  if (process.env.BUY_TAX_BPS && Number(process.env.BUY_TAX_BPS) !== 0) throw new Error('Buy tax must remain 0 bps');
+  if (process.env.SELL_TAX_BPS && Number(process.env.SELL_TAX_BPS) !== 0) throw new Error('Sell tax must remain 0 bps');
 
   console.log('Router:', routerAddress);
   console.log('Treasury:', treasuryAddress);
