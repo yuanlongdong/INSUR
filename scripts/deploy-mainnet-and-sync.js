@@ -34,8 +34,8 @@ async function main() {
   console.log('Buy Tax:', buyTaxBps, 'bps (', buyTaxBps / 100, '%)');
   console.log('Sell Tax:', sellTaxBps, 'bps (', sellTaxBps / 100, '%)');
 
-  const OpenClaw = await hre.ethers.getContractFactory('INSUR');
-  const token = await OpenClaw.deploy(
+  const InsurFiToken = await hre.ethers.getContractFactory('InsurFiToken');
+  const token = await InsurFiToken.deploy(
     ROUTER_MAINNET,
     treasuryAddress,
     buyTaxBps,
