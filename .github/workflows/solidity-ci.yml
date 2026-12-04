@@ -18,5 +18,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --omit=dev
+      - name: Report full dependency audit
+        run: npm audit || true
       - run: npm run compile
       - run: npm test
