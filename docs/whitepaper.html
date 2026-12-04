@@ -88,7 +88,7 @@
       <li><b>交易亏损无人管</b>：正常交易中的亏损完全由个人承担，缺乏风险对冲工具</li>
     </ul>
     <div class="highlight">
-      InsurFi（INSUR）应运而生，旨在成为 BSC 生态首个面向普通交易者的「交易亏损保险」协议，让每一位交易者都能享有链上透明、公平可及的风险保障。
+      本项目拟探索面向普通交易者的交易亏损保障机制。当前尚未部署，尚无可用的链上保险池、交易对或赔付服务。
     </div>
     <h2 id="vision">二、愿景与定位</h2>
     <h3>2.1 愿景</h3>
@@ -106,7 +106,7 @@
     <p>为避免歧义，本协议对以下术语作出明确定义：</p>
     <table>
       <tr><th>术语</th><th>明确定义</th></tr>
-      <tr><td>合格交易</td><td>PancakeSwap V2 上，交易对包含 WBNB 的现货 swap 交易</td></tr>
+      <tr><td>拟议保障范围</td><td>计划研究 PancakeSwap V2 中包含 WBNB 的现货 swap；尚未实现链上验证</td></tr>
       <tr><td>单笔交易</td><td>一个完整的"先买后卖"周期 = 买入 txHash + 卖出 txHash，且同一交易对</td></tr>
       <tr><td>亏损额</td><td>买入时支付的 WBNB 数量 − 卖出时收回的 WBNB 数量</td></tr>
       <tr><td>亏损比例</td><td>亏损额 ÷ 买入时支付的 WBNB 数量 × 100%</td></tr>
@@ -121,12 +121,12 @@
     </table>
     <h3>3.3 赔付条件（6条必须同时满足）</h3>
     <ol>
-      <li><b>保单已生效</b>：投保后满 7 天等待期</li>
+      <li><b>等待期（拟议）</b>：设计方案拟设置 7 天等待期；当前无法投保</li>
       <li><b>交易在生效期内</b>：亏损交易发生在保单生效期间</li>
       <li><b>亏损比例达标</b>：单笔交易亏损比例 ≥ 20%</li>
       <li><b>冷却期已过</b>：距上次赔付 ≥ 30 天（首次赔付无此限制）</li>
       <li><b>持仓达标</b>：提交申请时持仓 ≥ 10,000 InsurFi</li>
-      <li><b>合格交易</b>：亏损交易为 PancakeSwap WBNB 交易对的现货交易</li>
+      <li><b>合格交易（拟议）</b>：计划限定为 PancakeSwap WBNB 现货交易，具体验证机制尚未完成</li>
     </ol>
     <h3>3.4 赔付规则与计算</h3>
     <table>
@@ -135,7 +135,7 @@
       <tr><td>赔付比例</td><td>亏损额的 30%</td><td>按实际亏损额的 30% 计算赔付</td></tr>
       <tr><td>单次上限</td><td>0.5 BNB</td><td>单笔赔付最高 0.5 BNB，超过部分封顶</td></tr>
       <tr><td>赔付冷却</td><td>30 天/次</td><td>同一地址 30 天内只能申请一次赔付</td></tr>
-      <tr><td>保障范围</td><td>PancakeSwap WBNB 现货</td><td>仅保障指定 DEX 的 WBNB 交易对链上交易</td></tr>
+      <tr><td>拟议保障范围</td><td>PancakeSwap WBNB 现货</td><td>仅为设计目标，尚未上线或生效</td></tr>
     </table>
     <h4>赔付计算公式</h4>
     <div class="highlight">
@@ -198,7 +198,7 @@
     <h3>4.3 代币分配</h3>
     <table>
       <tr><th>用途</th><th>比例</th><th>说明</th></tr>
-      <tr><td>流动性池</td><td>40%</td><td>PancakeSwap 初始流动性，LP 锁定</td></tr>
+      <tr><td>流动性池（规划）</td><td>40%</td><td>拟议分配方案；尚未创建交易对、添加流动性或锁定 LP</td></tr>
       <tr><td>社区空投</td><td>20%</td><td>早期社区成员、交易者空投</td></tr>
       <tr><td>生态激励</td><td>15%</td><td>保险推广、合作伙伴激励</td></tr>
       <tr><td>团队</td><td>10%</td><td>线性释放，12个月锁仓</td></tr>
