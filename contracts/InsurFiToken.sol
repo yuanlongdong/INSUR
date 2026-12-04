@@ -18,7 +18,8 @@ interface IUniswapV2Router02 {
     ) external;
 }
 contract InsurFiToken is ERC20, Ownable {
-    uint256 public constant MAX_TAX_BPS = 1000;
+    // Buy and sell taxes are permanently disabled in this version.
+    uint256 public constant MAX_TAX_BPS = 0;
     uint256 public constant MAX_SWAP_SLIPPAGE_BPS = 2000;
     uint256 public buyTaxBps;
     uint256 public sellTaxBps;
