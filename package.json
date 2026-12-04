@@ -1,5 +1,5 @@
 {
-  "name": "openclaw",
+  "name": "insurfi",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,8 @@
     "deploy:bsc:mainnet": "hardhat run scripts/deploy.js --network bscMainnet",
     "deploy:bsc:mainnet:sync": "hardhat run scripts/deploy-mainnet-and-sync.js --network bscMainnet",
     "verify:bsc:testnet": "hardhat verify --network bscTestnet $CONTRACT_ADDRESS",
-    "verify:bsc:mainnet": "hardhat verify --network bscMainnet $CONTRACT_ADDRESS"
+    "verify:bsc:mainnet": "hardhat verify --network bscMainnet $CONTRACT_ADDRESS",
+    "test": "hardhat test"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^3.0.8",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INSUR · 交易亏损险</title>
+  <title>InsurFi（INSUR）· 交易亏损保障方案</title>
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@700,600,500&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
@@ -76,24 +76,25 @@
       <a href="./developer.html">开发者控制台</a>
     </div>
     <section class="card hero">
-      <div class="badge">🛡️ BSC 首个交易者亏损保险</div>
-      <h1>INSUR·交易亏损险</h1>
-      <p>持币即投保，交易亏损可赔付。<br/>让每一次交易，都有兜底的勇气。</p>
+      <div class="badge">🛡️ 交易者亏损保险（开发阶段）</div>
+      <h1>InsurFi（INSUR）交易亏损保障方案</h1>
+      <p class="status bad">项目尚未部署到区块链。钱包连接、投保、赔付和交易入口暂不可用。</p>
+      <p>本页面介绍拟议中的交易亏损保障机制。<br/>项目尚未部署，当前不提供投保、交易或赔付服务。</p>
       <div class="row" style="justify-content:center; margin-top:20px;">
-        <button id="connectWallet">连接钱包</button>
-        <button id="buyToken" class="secondary">去 PancakeSwap 买入</button>
+        <button id="connectWallet" disabled>尚未部署</button>
+        <button id="buyToken" class="secondary" disabled>部署后开放交易</button>
       </div>
       <p id="walletStatus" class="status muted"></p>
     </section>
     <section class="card">
-      <h2>📊 保险池实时状态</h2>
+      <h2>📊 保险池设计状态（尚未部署）</h2>
       <div class="grid-3">
         <div class="kv"><b>保险池余额</b><span id="poolBalance" class="gold">-</span></div>
         <div class="kv"><b>累计赔付</b><span id="totalPayouts">-</span></div>
         <div class="kv"><b>待审核申请</b><span id="pendingClaims">-</span></div>
       </div>
       <div class="pool-bar"><div class="pool-fill" id="poolFill" style="width:0%"></div></div>
-      <p class="muted" style="font-size:13px;">交易税的 70% 自动注入保险池，池子越满，赔付能力越强。</p>
+      <p class="muted" style="font-size:13px;">未来拟由项目方充值及社区自愿捐赠提供资金；当前尚无已部署的保险池。</p>
     </section>
     <section class="card">
       <h2>🎯 保险条款</h2>
@@ -105,7 +106,7 @@
         <div class="kv"><b>单次上限</b><span>0.5 BNB</span></div>
         <div class="kv"><b>赔付冷却</b><span>30 天/次</span></div>
       </div>
-      <p class="muted" style="font-size:13px; margin-top:12px;">* 保障范围：PancakeSwap WBNB 交易对现货交易。参数可由项目方根据保险池余额动态调整。</p>
+      <p class="muted" style="font-size:13px; margin-top:12px;">* 拟议保障范围：PancakeSwap WBNB 现货交易；当前尚未部署，相关规则尚未生效。</p>
     </section>
     <section class="card">
       <h2>💰 赔付示例（3个典型场景）</h2>
@@ -164,15 +165,15 @@
         <li style="margin:8px 0;"><b>持仓不足</b>：提交申请时持仓不足 10,000 InsurFi（保单已暂停）</li>
         <li style="margin:8px 0;"><b>哈希已用</b>：交易哈希已被使用过（重复赔付）</li>
         <li style="margin:8px 0;"><b>无法验证</b>：链上查不到对应交易，无法验证交易真实性</li>
-        <li style="margin:8px 0;"><b>池子为空</b>：保险池余额为 0（等下一轮税收注入后可再申请）</li>
+        <li style="margin:8px 0;"><b>池子为空</b>：保险池余额为 0（等待项目方充值或社区捐赠后可再申请）</li>
       </ol>
     </section>
     <section class="card">
       <h2>✨ 为什么选择我们</h2>
       <ul class="feature-list">
-        <li><div class="icon">🔒</div><div class="text"><b>链上透明</b><span>保险池余额、赔付记录全部上链，公开可查，无法篡改</span></div></li>
-        <li><div class="icon">⚡</div><div class="text"><b>持币即投保</b><span>无需额外缴费，持有 InsurFi 代币自动获得保险资格</span></div></li>
-        <li><div class="icon">💰</div><div class="text"><b>真实赔付</b><span>交易税收入持续注入保险池，审核通过后 BNB 直接到账</span></div></li>
+        <li><div class="icon">🔒</div><div class="text"><b>链上记录（规划）</b><span>部署后拟公开记录保险池余额与赔付交易；当前尚无链上记录。</span></div></li>
+        <li><div class="icon">⚡</div><div class="text"><b>持仓资格（拟议）</b><span>持有 INSUR 可能作为未来保障资格条件；当前持币不会产生保险保障。</span></div></li>
+        <li><div class="icon">💰</div><div class="text"><b>赔付机制（规划）</b><span>未来拟在规则与资金到位后审核申请；当前不承诺或提供赔付。</span></div></li>
         <li><div class="icon">🛡️</div><div class="text"><b>风控严格</b><span>等待期+免赔额+冷却期+交易哈希验证，多重防撸羊毛机制</span></div></li>
       </ul>
     </section>
@@ -195,8 +196,10 @@
       <div class="col">
         <label class="muted">亏损交易哈希（TxHash）</label>
         <input id="claimTxHash" placeholder="0x..." />
+        <label class="muted">买入成本（BNB，用于校验 20% 亏损门槛）</label>
+        <input id="claimTradeCost" type="number" step="0.001" placeholder="例如：1.0" />
         <label class="muted">申报亏损额（BNB）</label>
-        <input id="claimLoss" type="number" step="0.001" placeholder="例如：0.5" />
+        <input id="claimLoss" type="number" step="0.001" placeholder="例如：0.3" />
         <label class="muted">预计赔付（自动计算）</label>
         <input id="claimEstimate" readonly placeholder="连接钱包后自动计算" />
       </div>
@@ -209,7 +212,7 @@
     <section class="card">
       <h2>📖 投保与理赔流程</h2>
       <div class="steps">
-        <div class="step"><b>买入 InsurFi 代币</b><span>在 PancakeSwap 买入至少 10,000 枚 InsurFi</span></div>
+        <div class="step"><b>未来资格条件（拟议）</b><span>拟议最低持仓为 10,000 INSUR；代币尚未部署，当前无法购买或投保。</span></div>
         <div class="step"><b>点击投保</b><span>连接钱包后点击「立即投保」，系统验证持仓后生效</span></div>
         <div class="step"><b>等待 7 天</b><span>等待期过后保单正式生效，期间交易亏损暂不可赔付</span></div>
         <div class="step"><b>交易亏损后申请</b><span>单笔交易亏损超过 20% 时，提交交易哈希和亏损额申请赔付</span></div>
@@ -227,10 +230,10 @@
     </section>
     <section class="card" style="text-align:center;">
       <h2>🚀 开始你的安全交易之旅</h2>
-      <p class="muted">INSUR，不是不亏，是亏了有人兜底。</p>
+      <p class="muted">InsurFi（INSUR）· 交易亏损保障方案概念项目</p>
       <div class="row" style="justify-content:center; margin-top:16px;">
-        <button id="connectWallet2">连接钱包开始</button>
-        <button id="viewContract" class="secondary">查看合约</button>
+        <button id="connectWallet2" disabled>尚未部署</button>
+        <button id="viewContract" class="secondary" disabled>暂无合约地址</button>
       </div>
     </section>
   </main>

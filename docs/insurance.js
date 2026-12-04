@@ -2,6 +2,8 @@ const abi = [
   'function balanceOf(address) view returns (uint256)',
   'function totalSupply() view returns (uint256)',
   'function insurancePool() view returns (uint256)',
+  'function reservedPayouts() view returns (uint256)',
+  'function availableInsurancePool() view returns (uint256)',
   'function totalClaims() view returns (uint256)',
   'function insuranceShareBps() view returns (uint256)',
   'function minHoldForInsurance() view returns (uint256)',
@@ -13,26 +15,27 @@ const abi = [
   'function policies(address) view returns (address holder, uint256 startTime, bool active, uint256 totalPayout, uint256 lastClaimTime)',
   'function isInsured(address) view returns (bool)',
   'function purchaseInsurance()',
-  'function submitClaim(bytes32, uint256)',
+  'function submitClaim(bytes32, uint256, uint256)',
   'function calculatePayout(uint256) view returns (uint256)',
-  'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer, string rejectReason)',
+  'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 tradeCost, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer)',
 ];
 const TOKEN_DECIMALS = 18;
-const REQUIRED_CHAIN_ID = BigInt(window.OPENCLAW_CHAIN_ID || 97);
+const REQUIRED_CHAIN_ID = BigInt(window.INSUR_CHAIN_ID || 97);
 const REQUIRED_CHAIN_HEX = `0x${REQUIRED_CHAIN_ID.toString(16)}`;
-const NETWORK_NAME = window.OPENCLAW_CHAIN_NAME || 'BSC Testnet';
-const CHAIN_RPC_URL = window.OPENCLAW_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
-const EXPLORER_BASE = window.OPENCLAW_EXPLORER || 'https://testnet.bscscan.com';
-const NATIVE_SYMBOL = window.OPENCLAW_NATIVE_SYMBOL || 'tBNB';
-const TOKEN_SYMBOL = window.OPENCLAW_SYMBOL || 'INSUR';
+const NETWORK_NAME = window.INSUR_CHAIN_NAME || 'BSC Testnet';
+const CHAIN_RPC_URL = window.INSUR_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
+const EXPLORER_BASE = window.INSUR_EXPLORER || 'https://testnet.bscscan.com';
+const NATIVE_SYMBOL = window.INSUR_NATIVE_SYMBOL || 'tBNB';
+const TOKEN_SYMBOL = window.INSUR_SYMBOL || 'INSUR';
 let provider, signer, account;
 let staticProvider;
 function setText(id, val, cls) { const el = document.getElementById(id); if (!el) return; el.textContent = val; if (cls) el.className = cls; }
 function getStaticProvider() { if (!staticProvider) staticProvider = new ethers.JsonRpcProvider(CHAIN_RPC_URL); return staticProvider; }
 function getContract(readonly) {
-  if (readonly) return new ethers.Contract(window.OPENCLAW_ADDRESS, abi, getStaticProvider());
+  if (!window.INSUR_ADDRESS) throw new Error('InsurFi 尚未部署，链上功能暂不可用');
+  if (readonly) return new ethers.Contract(window.INSUR_ADDRESS, abi, getStaticProvider());
   if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
-  return new ethers.Contract(window.OPENCLAW_ADDRESS, abi, signer || provider);
+  return new ethers.Contract(window.INSUR_ADDRESS, abi, signer || provider);
 }
 async function connectWallet() {
   if (!window.ethereum) throw new Error('未找到钱包，请在 MetaMask 或钱包内置浏览器打开');
@@ -113,19 +116,26 @@ async function submitClaim() {
     const c = getContract(false);
     const lossWei = ethers.parseUnits(loss, 18);
     setText('claimStatus', '正在提交赔付申请...', 'muted');
-    const tx = await c.submitClaim(txHash, lossWei);
+    const tradeCost = document.getElementById('claimTradeCost').value;
+    if (!tradeCost || parseFloat(tradeCost) <= 0) throw new Error('请输入买入成本（BNB）');
+    const tradeCostWei = ethers.parseUnits(tradeCost, 18);
+    const tx = await c.submitClaim(txHash, lossWei, tradeCostWei);
     await tx.wait();
     setText('claimStatus', '申请已提交！请等待项目方审核', 'ok');
-    document.getElementById('claimTxHash').value = ''; document.getElementById('claimLoss').value = ''; document.getElementById('claimEstimate').value = '';
+    document.getElementById('claimTxHash').value = ''; document.getElementById('claimTradeCost').value = ''; document.getElementById('claimLoss').value = ''; document.getElementById('claimEstimate').value = '';
     await refreshPoolStats();
   } catch (e) { setText('claimStatus', e.message || '提交失败', 'bad'); }
 }
 document.getElementById('connectWallet').onclick = async () => { try { await connectWallet(); } catch (e) { setText('walletStatus', e.message, 'bad'); } };
 document.getElementById('connectWallet2').onclick = async () => { try { await connectWallet(); } catch (e) { setText('walletStatus', e.message, 'bad'); } };
-document.getElementById('buyToken').onclick = () => { window.open(`https://pancakeswap.finance/swap?outputCurrency=${window.OPENCLAW_ADDRESS}`, '_blank'); };
-document.getElementById('viewContract').onclick = () => { window.open(`${EXPLORER_BASE}/token/${window.OPENCLAW_ADDRESS}`, '_blank'); };
+document.getElementById('buyToken').onclick = () => { if (!window.INSUR_ADDRESS) return setText('walletStatus', 'InsurFi 尚未部署，暂不能买入', 'bad'); window.open(`https://pancakeswap.finance/swap?outputCurrency=${window.INSUR_ADDRESS}`, '_blank'); };
+document.getElementById('viewContract').onclick = () => { if (!window.INSUR_ADDRESS) return setText('walletStatus', '尚无已部署的合约地址', 'bad'); window.open(`${EXPLORER_BASE}/token/${window.INSUR_ADDRESS}`, '_blank'); };
 document.getElementById('purchaseBtn').onclick = purchaseInsurance;
 document.getElementById('refreshPolicy').onclick = refreshPolicy;
 document.getElementById('calcEstimate').onclick = calcEstimate;
 document.getElementById('submitClaim').onclick = submitClaim;
 refreshPoolStats();
+// Keep all on-chain actions unavailable until a verified deployment address is configured.
+if (window.INSUR_ADDRESS) {
+  ['connectWallet','connectWallet2','buyToken','viewContract'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+}

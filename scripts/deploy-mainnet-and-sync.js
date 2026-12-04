@@ -21,21 +21,19 @@ async function main() {
   // Treasury: use deployer by default, override with TREASURY_ADDRESS env
   const treasuryAddress = process.env.TREASURY_ADDRESS || deployer.address;
 
-  // Tax rates: default 3% buy, 5% sell
-  const buyTaxBps = Number(process.env.BUY_TAX_BPS || '300');  // 3%
-  const sellTaxBps = Number(process.env.SELL_TAX_BPS || '500'); // 5%
-
-  if (buyTaxBps > 1000 || sellTaxBps > 1000) {
-    throw new Error('Tax rate cannot exceed 1000 bps (10%)');
-  }
+  // Buy and sell taxes are fixed at 0% for this release.
+  const buyTaxBps = 0;
+  const sellTaxBps = 0;
+  if (process.env.BUY_TAX_BPS && Number(process.env.BUY_TAX_BPS) !== 0) throw new Error('Buy tax must remain 0 bps');
+  if (process.env.SELL_TAX_BPS && Number(process.env.SELL_TAX_BPS) !== 0) throw Error('Sell tax must remain 0 bps');
 
   console.log('Router:', ROUTER_MAINNET);
   console.log('Treasury:', treasuryAddress);
   console.log('Buy Tax:', buyTaxBps, 'bps (', buyTaxBps / 100, '%)');
   console.log('Sell Tax:', sellTaxBps, 'bps (', sellTaxBps / 100, '%)');
 
-  const OpenClaw = await hre.ethers.getContractFactory('OPENCLAW');
-  const token = await OpenClaw.deploy(
+  const InsurFiToken = await hre.ethers.getContractFactory('InsurFiToken');
+  const token = await InsurFiToken.deploy(
     ROUTER_MAINNET,
     treasuryAddress,
     buyTaxBps,
@@ -54,14 +52,14 @@ async function main() {
   cfg = cfg.replace(
     /const MAINNET = \{[\s\S]*?\};/,
     `const MAINNET = {\n` +
-      `    OPENCLAW_ADDRESS: '${address}',\n` +
-      `    OPENCLAW_SYMBOL: 'INSUR',\n` +
-      `    OPENCLAW_CHAIN_ID: 56,\n` +
-      `    OPENCLAW_CHAIN_NAME: 'BNB Smart Chain',\n` +
-      `    OPENCLAW_RPC_URL: 'https://bsc-dataseed.binance.org',\n` +
-      `    OPENCLAW_EXPLORER: 'https://bscscan.com',\n` +
-      `    OPENCLAW_NATIVE_SYMBOL: 'BNB',\n` +
-      `    OPENCLAW_OWNER: '${deployer.address}',\n` +
+      `    INSUR_ADDRESS: '${address}',\n` +
+      `    INSUR_SYMBOL: 'INSUR',\n` +
+      `    INSUR_CHAIN_ID: 56,\n` +
+      `    INSUR_CHAIN_NAME: 'BNB Smart Chain',\n` +
+      `    INSUR_RPC_URL: 'https://bsc-dataseed.binance.org',\n` +
+      `    INSUR_EXPLORER: 'https://bscscan.com',\n` +
+      `    INSUR_NATIVE_SYMBOL: 'BNB',\n` +
+      `    INSUR_OWNER: '${deployer.address}',\n` +
       `    BSCSCAN_API_KEY: ''\n` +
       `  };`
   );

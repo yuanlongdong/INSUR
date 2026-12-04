@@ -17,8 +17,9 @@ interface IUniswapV2Router02 {
         uint256 deadline
     ) external;
 }
-contract OPENCLAW is ERC20, Ownable {
-    uint256 public constant MAX_TAX_BPS = 1000;
+contract InsurFiToken is ERC20, Ownable {
+    // Buy and sell taxes are permanently disabled in this version.
+    uint256 public constant MAX_TAX_BPS = 0;
     uint256 public constant MAX_SWAP_SLIPPAGE_BPS = 2000;
     uint256 public buyTaxBps;
     uint256 public sellTaxBps;
@@ -31,6 +32,8 @@ contract OPENCLAW is ERC20, Ownable {
     mapping(address => bool) public automatedMarketMakerPairs;
     bool private inSwap;
     uint256 public insurancePool;
+    uint256 public reservedPayouts;
+    bool private payoutInProgress;
     uint256 public insuranceShareBps;
     uint256 public minHoldForInsurance;
     uint256 public waitingPeriod;
@@ -51,6 +54,7 @@ contract OPENCLAW is ERC20, Ownable {
         address claimant;
         bytes32 txHash;
         uint256 claimedLoss;
+        uint256 tradeCost;
         uint256 payoutAmount;
         uint256 submitTime;
         ClaimStatus status;
@@ -72,6 +76,7 @@ contract OPENCLAW is ERC20, Ownable {
     event ClaimSubmitted(uint256 indexed claimId, address indexed claimant, bytes32 txHash, uint256 claimedLoss);
     event ClaimApproved(uint256 indexed claimId, address indexed reviewer, uint256 payoutAmount);
     event ClaimRejected(uint256 indexed claimId, address indexed reviewer, string reason);
+    event ClaimApprovalCancelled(uint256 indexed claimId, address indexed reviewer, string reason);
     event ClaimPaid(uint256 indexed claimId, address indexed claimant, uint256 amount);
     event InsurancePoolFunded(uint256 amount);
     event InsuranceParamsUpdated();
@@ -108,11 +113,18 @@ contract OPENCLAW is ERC20, Ownable {
         isExcludedFromFee[msg.sender] = true;
         isExcludedFromFee[address(this)] = true;
         isExcludedFromFee[treasuryAddress] = true;
-        uint256 totalSupplyAmount = 1_000_000_000 * 10 ** decimals();
+        uint256 totalSupplyAmount = 24_000_000 * 10 ** decimals();
         swapTokensAtAmount = totalSupplyAmount / 10_000;
         _mint(msg.sender, totalSupplyAmount);
     }
-    receive() external payable {}
+    receive() external payable {
+        // Router proceeds are accounted for by _swapAndSendToTreasury; only
+        // unsolicited transfers are treated as direct insurance donations.
+        if (msg.value > 0 && !inSwap) {
+            insurancePool += msg.value;
+            emit InsurancePoolFunded(msg.value);
+        }
+    }
     function setTaxes(uint256 newBuyTaxBps, uint256 newSellTaxBps) external onlyOwner {
         require(newBuyTaxBps <= MAX_TAX_BPS, 'buy tax too high');
         require(newSellTaxBps <= MAX_TAX_BPS, 'sell tax too high');
@@ -160,6 +172,7 @@ contract OPENCLAW is ERC20, Ownable {
         uint256 newCooldown
     ) external onlyOwner {
         require(newInsuranceShareBps <= 10000, 'share too high');
+        require(newDeductibleBps <= 10000, 'loss threshold too high');
         require(newPayoutRatioBps <= 10000, 'payout ratio too high');
         insuranceShareBps = newInsuranceShareBps;
         minHoldForInsurance = newMinHold;
@@ -170,13 +183,17 @@ contract OPENCLAW is ERC20, Ownable {
         claimCooldown = newCooldown;
         emit InsuranceParamsUpdated();
     }
-    function fundInsurancePool() external payable onlyOwner {
+    function fundInsurancePool() external payable {
         require(msg.value > 0, 'amount=0');
         insurancePool += msg.value;
         emit InsurancePoolFunded(msg.value);
     }
+
+    function availableInsurancePool() public view returns (uint256) {
+        return insurancePool - reservedPayouts;
+    }
     function purchaseInsurance() external {
-        require(balanceOf(msg.sender) >= minHoldForInsurance, '持仓不足，无法投保');
+        require(balanceOf(msg.sender) >= minHoldForInsurance, unicode"持仓不足，无法投保");
         Policy storage p = policies[msg.sender];
         if (!p.active) {
             p.holder = msg.sender;
@@ -194,13 +211,15 @@ contract OPENCLAW is ERC20, Ownable {
         if (block.timestamp < p.startTime) return false;
         return true;
     }
-    function submitClaim(bytes32 txHash, uint256 claimedLoss) external {
-        require(isInsured(msg.sender), '未投保或保单未生效');
-        require(!usedTxHashes[txHash], '该交易已申请过赔付');
-        require(claimedLoss > 0, '亏损额不能为0');
+    function submitClaim(bytes32 txHash, uint256 claimedLoss, uint256 tradeCost) external {
+        require(isInsured(msg.sender), unicode"未投保或保单未生效");
+        require(!usedTxHashes[txHash], unicode"该交易已申请过赔付");
+        require(claimedLoss > 0, unicode"亏损额不能为0");
+        require(tradeCost > 0, unicode"交易成本不能为0");
+        require(claimedLoss * 10_000 >= tradeCost * deductibleBps, unicode"亏损比例未达到门槛");
         Policy storage p = policies[msg.sender];
         if (p.lastClaimTime > 0) {
-            require(block.timestamp >= p.lastClaimTime + claimCooldown, '赔付冷却期内，请稍后再试');
+            require(block.timestamp >= p.lastClaimTime + claimCooldown, unicode"赔付冷却期内，请稍后再试");
         }
         uint256 claimId = totalClaims++;
         claims[claimId] = Claim({
@@ -208,6 +227,7 @@ contract OPENCLAW is ERC20, Ownable {
             claimant: msg.sender,
             txHash: txHash,
             claimedLoss: claimedLoss,
+            tradeCost: tradeCost,
             payoutAmount: 0,
             submitTime: block.timestamp,
             status: ClaimStatus.Pending,
@@ -219,17 +239,33 @@ contract OPENCLAW is ERC20, Ownable {
     }
     function approveClaim(uint256 claimId, uint256 payoutAmount) external onlyOwner {
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Pending, '申请状态不正确');
-        require(payoutAmount <= maxPayoutPerClaim, '超过单次赔付上限');
-        require(payoutAmount <= insurancePool, '保险池余额不足');
+        require(c.status == ClaimStatus.Pending, unicode"申请状态不正确");
+        require(payoutAmount > 0, unicode"赔付金额不能为0");
+        require(payoutAmount <= maxPayoutPerClaim, unicode"超过单次赔付上限");
+        uint256 formulaLimit = (c.claimedLoss * payoutRatioBps) / 10_000;
+        if (formulaLimit > maxPayoutPerClaim) formulaLimit = maxPayoutPerClaim;
+        require(payoutAmount <= formulaLimit, unicode"超过规则计算赔付额");
+        require(payoutAmount <= availableInsurancePool(), unicode"保险池可用余额不足");
+        reservedPayouts += payoutAmount;
         c.status = ClaimStatus.Approved;
         c.payoutAmount = payoutAmount;
         c.reviewer = msg.sender;
         emit ClaimApproved(claimId, msg.sender, payoutAmount);
     }
+
+    function cancelApprovedClaim(uint256 claimId, string calldata reason) external onlyOwner {
+        Claim storage c = claims[claimId];
+        require(c.status == ClaimStatus.Approved, unicode"申请状态不正确");
+        reservedPayouts -= c.payoutAmount;
+        c.status = ClaimStatus.Rejected;
+        c.reviewer = msg.sender;
+        c.rejectReason = reason;
+        usedTxHashes[c.txHash] = false;
+        emit ClaimApprovalCancelled(claimId, msg.sender, reason);
+    }
     function rejectClaim(uint256 claimId, string calldata reason) external onlyOwner {
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Pending, '申请状态不正确');
+        require(c.status == ClaimStatus.Pending, unicode"申请状态不正确");
         c.status = ClaimStatus.Rejected;
         c.reviewer = msg.sender;
         c.rejectReason = reason;
@@ -237,21 +273,28 @@ contract OPENCLAW is ERC20, Ownable {
         emit ClaimRejected(claimId, msg.sender, reason);
     }
     function payoutClaim(uint256 claimId) external onlyOwner {
+        require(!payoutInProgress, 'payout in progress');
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Approved, '申请未通过审核');
-        require(c.payoutAmount <= insurancePool, '保险池余额不足');
+        require(c.status == ClaimStatus.Approved, unicode"申请未通过审核");
+        uint256 amount = c.payoutAmount;
+        require(amount <= reservedPayouts && amount <= insurancePool, unicode"预留资金不足");
+        payoutInProgress = true;
         c.status = ClaimStatus.Paid;
-        insurancePool -= c.payoutAmount;
+        reservedPayouts -= amount;
+        insurancePool -= amount;
         Policy storage p = policies[c.claimant];
-        p.totalPayout += c.payoutAmount;
+        p.totalPayout += amount;
         p.lastClaimTime = block.timestamp;
-        payable(c.claimant).transfer(c.payoutAmount);
-        emit ClaimPaid(claimId, c.claimant, c.payoutAmount);
+        (bool success, ) = payable(c.claimant).call{value: amount}("");
+        require(success, 'BNB payout failed');
+        payoutInProgress = false;
+        emit ClaimPaid(claimId, c.claimant, amount);
     }
     function calculatePayout(uint256 lossAmount) external view returns (uint256) {
         uint256 payout = (lossAmount * payoutRatioBps) / 10_000;
         if (payout > maxPayoutPerClaim) payout = maxPayoutPerClaim;
-        if (payout > insurancePool) payout = insurancePool;
+        uint256 available = availableInsurancePool();
+        if (payout > available) payout = available;
         return payout;
     }
     function getPolicy(address account) external view returns (
@@ -261,10 +304,10 @@ contract OPENCLAW is ERC20, Ownable {
         return (p.holder, p.startTime, p.active, p.totalPayout, p.lastClaimTime, isInsured(account));
     }
     function getClaim(uint256 claimId) external view returns (
-        address claimant, bytes32 txHash, uint256 claimedLoss, uint256 payoutAmount, uint256 submitTime, ClaimStatus status, address reviewer, string memory rejectReason
+        address claimant, bytes32 txHash, uint256 claimedLoss, uint256 tradeCost, uint256 payoutAmount, uint256 submitTime, ClaimStatus status, address reviewer, string memory rejectReason
     ) {
         Claim storage c = claims[claimId];
-        return (c.claimant, c.txHash, c.claimedLoss, c.payoutAmount, c.submitTime, c.status, c.reviewer, c.rejectReason);
+        return (c.claimant, c.txHash, c.claimedLoss, c.tradeCost, c.payoutAmount, c.submitTime, c.status, c.reviewer, c.rejectReason);
     }
     function _update(address from, address to, uint256 amount) internal override {
         if (amount == 0) { super._update(from, to, 0); return; }

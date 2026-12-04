@@ -1,45 +1,49 @@
-# OPENCLAW Mainnet Launch (BSC)
+# InsurFi（INSUR）部署前检查清单
 
-## 1) Security first
-- Use a brand-new deployer wallet.
-- Never reuse previously leaked seed phrase/private key.
-- Keep `DEPLOYER_PRIVATE_KEY` only in local `.env`, never commit it.
+> 当前项目尚未部署。此文档是未来部署流程，不表示已经上线。
 
-## 2) Prepare environment
-- `cp .env.example .env`
-- Fill:
-  - `DEPLOYER_PRIVATE_KEY`
-  - `MAINNET_RPC_URL`
-  - `BSCSCAN_API_KEY`
+## 1. 部署前置条件
 
-## 3) Deploy to BSC Mainnet
-- `npm install`
-- `npm run compile`
-- `npm run deploy:bsc:mainnet`
+- 完成合约代码审查和独立安全审计。
+- 完成单元测试、集成测试及 BSC 测试网验证。
+- 明确代币经济模型、税费、保险池资金来源和赔付规则。
+- 使用专门部署钱包；私钥只保存在本地 `.env`，不得提交到 Git。
+- 确认部署者钱包地址及国库地址。
 
-Record:
-- Token contract address
-- Deployment tx hash
+## 2. 本地构建
 
-## 4) Verify source on BscScan
-- Set `CONTRACT_ADDRESS` in `.env`
-- `npm run verify:bsc:mainnet`
+```bash
+npm install
+cp .env.example .env
+npm run compile
+```
 
-After verify, BscScan should show contract source as verified.
+## 3. 测试网部署与验收
 
-## 5) Open trading on PancakeSwap
-- Open: `https://pancakeswap.finance/add`
-- Select network: BNB Smart Chain (mainnet)
-- Import your token by contract address
-- Provide initial liquidity pair `OCL/BNB`
-- Confirm LP creation
+```bash
+npm run deploy:bsc:testnet
+```
 
-## 6) Share trading links
-- Pair page on PancakeSwap
-- Token page on BscScan
-- Official project page (GitHub Pages)
+记录并核验测试网合约地址、部署交易哈希、合约源码和测试结果。测试网资产没有主网价值。
 
-## 7) Optional trust steps
-- Lock LP position (commonly used for trust).
-- Publish tokenomics and treasury addresses.
-- Publish risk disclosure and admin permissions.
+## 4. 主网部署（暂不执行）
+
+只有在审计、测试和用户明确批准后，才执行：
+
+```bash
+npm run deploy:bsc:mainnet
+```
+
+部署后记录真实合约地址和部署交易哈希，并在 BscScan 验证源码。核验完成前，不得在前端配置主网地址。
+
+## 5. 流动性与公开页面（未来步骤）
+
+完成主网部署并确认合约安全后，才考虑在 PancakeSwap 创建 INSUR/BNB 交易对。创建交易对和添加流动性需要单独的资金与风险决策，不会由部署脚本自动完成。
+
+## 6. 当前状态
+
+- 测试网合约地址：未配置
+- 主网合约地址：未配置
+- 部署交易哈希：无
+- 交易对 / 流动性：未创建
+- 第三方审计：未完成
