@@ -17,7 +17,7 @@ const abi = [
   'function purchaseInsurance()',
   'function submitClaim(bytes32, uint256, uint256)',
   'function calculatePayout(uint256) view returns (uint256)',
-  'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 tradeCost, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer, string rejectReason)',
+  'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 tradeCost, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer)',
 ];
 const TOKEN_DECIMALS = 18;
 const REQUIRED_CHAIN_ID = BigInt(window.INSUR_CHAIN_ID || 97);
