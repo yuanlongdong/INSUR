@@ -17,7 +17,7 @@ interface IUniswapV2Router02 {
         uint256 deadline
     ) external;
 }
-contract OPENCLAW is ERC20, Ownable {
+contract INSUR is ERC20, Ownable {
     uint256 public constant MAX_TAX_BPS = 1000;
     uint256 public constant MAX_SWAP_SLIPPAGE_BPS = 2000;
     uint256 public buyTaxBps;
