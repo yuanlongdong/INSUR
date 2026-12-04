@@ -33,7 +33,7 @@
 
 ## 项目结构
 
-- `contracts/InsurFiToken.sol`：当前 ERC-20 代币及保险机制合约源码（合约内部命名仍待统一）。
+- `contracts/InsurFiToken.sol`：当前 ERC-20 代币及保险机制合约源码。
 - `scripts/`：BSC 测试网和主网部署脚本。
 - `docs/`：项目介绍、保险页面、白皮书和开发者控制台。
 - `hardhat.config.js`：Hardhat 网络配置。
