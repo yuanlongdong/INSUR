@@ -109,7 +109,7 @@ contract InsurFiToken is ERC20, Ownable {
         isExcludedFromFee[msg.sender] = true;
         isExcludedFromFee[address(this)] = true;
         isExcludedFromFee[treasuryAddress] = true;
-        uint256 totalSupplyAmount = 1_000_000_000 * 10 ** decimals();
+        uint256 totalSupplyAmount = 24_000_000 * 10 ** decimals();
         swapTokensAtAmount = totalSupplyAmount / 10_000;
         _mint(msg.sender, totalSupplyAmount);
     }
