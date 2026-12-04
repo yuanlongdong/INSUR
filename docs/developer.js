@@ -54,7 +54,8 @@ function shortAddr(addr) {
   return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
 function ensureOwner() {
-  if (!account || !ethers.isAddress(OWNER_ADDRESS)) return;
+  if (!account) throw new Error('请先连接钱包');
+  if (!ethers.isAddress(OWNER_ADDRESS)) throw new Error('未配置有效的 INSUR_OWNER，管理操作已禁用');
   if (ethers.getAddress(account) !== ethers.getAddress(OWNER_ADDRESS)) {
     throw new Error('当前钱包不是开发者地址，禁止执行写操作');
   }
