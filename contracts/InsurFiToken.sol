@@ -118,7 +118,9 @@ contract InsurFiToken is ERC20, Ownable {
         _mint(msg.sender, totalSupplyAmount);
     }
     receive() external payable {
-        if (msg.value > 0) {
+        // Router proceeds are accounted for by _swapAndSendToTreasury; only
+        // unsolicited transfers are treated as direct insurance donations.
+        if (msg.value > 0 && !inSwap) {
             insurancePool += msg.value;
             emit InsurancePoolFunded(msg.value);
         }
