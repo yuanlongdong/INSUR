@@ -172,6 +172,7 @@ contract InsurFiToken is ERC20, Ownable {
         uint256 newCooldown
     ) external onlyOwner {
         require(newInsuranceShareBps <= 10000, 'share too high');
+        require(newDeductibleBps <= 10000, 'loss threshold too high');
         require(newPayoutRatioBps <= 10000, 'payout ratio too high');
         insuranceShareBps = newInsuranceShareBps;
         minHoldForInsurance = newMinHold;
