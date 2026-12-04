@@ -35,7 +35,7 @@ async function main() {
   console.log('Buy Tax:', buyTaxBps, 'bps (', buyTaxBps / 100, '%)');
   console.log('Sell Tax:', sellTaxBps, 'bps (', sellTaxBps / 100, '%)');
 
-  const OpenClaw = await hre.ethers.getContractFactory('OPENCLAW');
+  const OpenClaw = await hre.ethers.getContractFactory('INSUR');
   const token = await OpenClaw.deploy(
     routerAddress,
     treasuryAddress,
@@ -47,7 +47,7 @@ async function main() {
   const tx = token.deploymentTransaction();
 
   console.log('');
-  console.log('✅ OPENCLAW deployed to:', address);
+  console.log('✅ INSUR deployed to:', address);
   if (tx) console.log('   Deploy tx hash:', tx.hash);
   console.log('');
   console.log('Next steps:');
