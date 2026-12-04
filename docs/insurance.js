@@ -18,21 +18,21 @@ const abi = [
   'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer, string rejectReason)',
 ];
 const TOKEN_DECIMALS = 18;
-const REQUIRED_CHAIN_ID = BigInt(window.OPENCLAW_CHAIN_ID || 97);
+const REQUIRED_CHAIN_ID = BigInt(window.INSUR_CHAIN_ID || 97);
 const REQUIRED_CHAIN_HEX = `0x${REQUIRED_CHAIN_ID.toString(16)}`;
-const NETWORK_NAME = window.OPENCLAW_CHAIN_NAME || 'BSC Testnet';
-const CHAIN_RPC_URL = window.OPENCLAW_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
-const EXPLORER_BASE = window.OPENCLAW_EXPLORER || 'https://testnet.bscscan.com';
-const NATIVE_SYMBOL = window.OPENCLAW_NATIVE_SYMBOL || 'tBNB';
-const TOKEN_SYMBOL = window.OPENCLAW_SYMBOL || 'INSUR';
+const NETWORK_NAME = window.INSUR_CHAIN_NAME || 'BSC Testnet';
+const CHAIN_RPC_URL = window.INSUR_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
+const EXPLORER_BASE = window.INSUR_EXPLORER || 'https://testnet.bscscan.com';
+const NATIVE_SYMBOL = window.INSUR_NATIVE_SYMBOL || 'tBNB';
+const TOKEN_SYMBOL = window.INSUR_SYMBOL || 'INSUR';
 let provider, signer, account;
 let staticProvider;
 function setText(id, val, cls) { const el = document.getElementById(id); if (!el) return; el.textContent = val; if (cls) el.className = cls; }
 function getStaticProvider() { if (!staticProvider) staticProvider = new ethers.JsonRpcProvider(CHAIN_RPC_URL); return staticProvider; }
 function getContract(readonly) {
-  if (readonly) return new ethers.Contract(window.OPENCLAW_ADDRESS, abi, getStaticProvider());
+  if (readonly) return new ethers.Contract(window.INSUR_ADDRESS, abi, getStaticProvider());
   if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
-  return new ethers.Contract(window.OPENCLAW_ADDRESS, abi, signer || provider);
+  return new ethers.Contract(window.INSUR_ADDRESS, abi, signer || provider);
 }
 async function connectWallet() {
   if (!window.ethereum) throw new Error('未找到钱包，请在 MetaMask 或钱包内置浏览器打开');
@@ -122,8 +122,8 @@ async function submitClaim() {
 }
 document.getElementById('connectWallet').onclick = async () => { try { await connectWallet(); } catch (e) { setText('walletStatus', e.message, 'bad'); } };
 document.getElementById('connectWallet2').onclick = async () => { try { await connectWallet(); } catch (e) { setText('walletStatus', e.message, 'bad'); } };
-document.getElementById('buyToken').onclick = () => { window.open(`https://pancakeswap.finance/swap?outputCurrency=${window.OPENCLAW_ADDRESS}`, '_blank'); };
-document.getElementById('viewContract').onclick = () => { window.open(`${EXPLORER_BASE}/token/${window.OPENCLAW_ADDRESS}`, '_blank'); };
+document.getElementById('buyToken').onclick = () => { window.open(`https://pancakeswap.finance/swap?outputCurrency=${window.INSUR_ADDRESS}`, '_blank'); };
+document.getElementById('viewContract').onclick = () => { window.open(`${EXPLORER_BASE}/token/${window.INSUR_ADDRESS}`, '_blank'); };
 document.getElementById('purchaseBtn').onclick = purchaseInsurance;
 document.getElementById('refreshPolicy').onclick = refreshPolicy;
 document.getElementById('calcEstimate').onclick = calcEstimate;
