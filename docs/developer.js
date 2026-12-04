@@ -21,21 +21,26 @@ const abi = [
   'function withdrawStuckBNB()',
 ];
 const TOKEN_DECIMALS = 18;
-const REQUIRED_CHAIN_ID = BigInt(window.OPENCLAW_CHAIN_ID || 97);
+const REQUIRED_CHAIN_ID = BigInt(window.INSUR_CHAIN_ID || 97);
 const REQUIRED_CHAIN_HEX = `0x${REQUIRED_CHAIN_ID.toString(16)}`;
-const NETWORK_NAME = window.OPENCLAW_CHAIN_NAME || 'BSC Testnet';
-const CHAIN_RPC_URL = window.OPENCLAW_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
-const EXPLORER_BASE = window.OPENCLAW_EXPLORER || 'https://testnet.bscscan.com';
-const NATIVE_SYMBOL = window.OPENCLAW_NATIVE_SYMBOL || 'tBNB';
-const TOKEN_SYMBOL = window.OPENCLAW_SYMBOL || 'INSUR';
-const OWNER_ADDRESS = window.OPENCLAW_OWNER || '';
-const HISTORY_KEY = 'openclaw_transfer_history_v1';
+const NETWORK_NAME = window.INSUR_CHAIN_NAME || 'BSC Testnet';
+const CHAIN_RPC_URL = window.INSUR_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com';
+const EXPLORER_BASE = window.INSUR_EXPLORER || 'https://testnet.bscscan.com';
+const NATIVE_SYMBOL = window.INSUR_NATIVE_SYMBOL || 'tBNB';
+const TOKEN_SYMBOL = window.INSUR_SYMBOL || 'INSUR';
+const OWNER_ADDRESS = window.INSUR_OWNER || '';
+const HISTORY_KEY = 'insurfi_transfer_history_v1';
 document.getElementById('networkLabel').textContent = NETWORK_NAME;
 document.getElementById('chainIdLabel').textContent = REQUIRED_CHAIN_ID.toString();
 document.getElementById('nativeLabel').textContent = `${NATIVE_SYMBOL} 余额:`;
 const contractLinkEl = document.getElementById('contractLink');
-contractLinkEl.textContent = window.OPENCLAW_ADDRESS;
-contractLinkEl.href = `${EXPLORER_BASE}/token/${window.OPENCLAW_ADDRESS}`;
+if (window.INSUR_ADDRESS) {
+  contractLinkEl.textContent = window.INSUR_ADDRESS;
+  contractLinkEl.href = `${EXPLORER_BASE}/token/${window.INSUR_ADDRESS}`;
+} else {
+  contractLinkEl.textContent = '尚未部署';
+  contractLinkEl.removeAttribute('href');
+}
 let provider, signer, account;
 let staticProvider;
 let transferHistory = [];
@@ -60,7 +65,7 @@ function updateOwnerHint() {
     return;
   }
   if (!ethers.isAddress(OWNER_ADDRESS)) {
-    setText('ownerHint', '未配置 OPENCLAW_OWNER，已跳过开发者地址校验', 'muted');
+    setText('ownerHint', '未配置 INSUR_OWNER，已跳过开发者地址校验', 'muted');
     return;
   }
   const ok = ethers.getAddress(account) === ethers.getAddress(OWNER_ADDRESS);
@@ -79,7 +84,7 @@ async function fetchHolderCount() {
   const key = String(window.BSCSCAN_API_KEY || '').trim();
   if (!key) return null;
   const host = REQUIRED_CHAIN_ID === 56n ? 'https://api.bscscan.com' : 'https://api-testnet.bscscan.com';
-  const url = `${host}/api?module=token&action=tokenholdercount&contractaddress=${window.OPENCLAW_ADDRESS}&apikey=${key}`;
+  const url = `${host}/api?module=token&action=tokenholdercount&contractaddress=${window.INSUR_ADDRESS}&apikey=${key}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error('持币地址数接口请求失败');
   const data = await res.json();
@@ -90,7 +95,7 @@ async function fetchHolderCount() {
 async function refreshIssuerStats() {
   try {
     const p = getStaticProvider();
-    const c = new ethers.Contract(window.OPENCLAW_ADDRESS, abi, p);
+    const c = new ethers.Contract(window.INSUR_ADDRESS, abi, p);
     const totalBn = await c.totalSupply();
     const total = Number(ethers.formatUnits(totalBn, TOKEN_DECIMALS));
     setText('statTotal', `${total.toLocaleString()} ${TOKEN_SYMBOL}`, 'mono');
@@ -101,7 +106,7 @@ async function refreshIssuerStats() {
       setText('statOwner', `${owner.toLocaleString()} ${TOKEN_SYMBOL}`, 'mono');
       setText('statOwnerPct', `${pct.toFixed(4)}%`, 'mono');
     } else {
-      setText('statOwner', '未配置 OPENCLAW_OWNER', 'muted');
+      setText('statOwner', '未配置 INSUR_OWNER', 'muted');
       setText('statOwnerPct', '-', 'muted');
     }
     const holders = await fetchHolderCount().catch(() => null);
@@ -114,7 +119,7 @@ async function refreshIssuerStats() {
 async function refreshContractParams() {
   try {
     const p = getStaticProvider();
-    const c = new ethers.Contract(window.OPENCLAW_ADDRESS, abi, p);
+    const c = new ethers.Contract(window.INSUR_ADDRESS, abi, p);
     const [buyTax, sellTax, treasuryAddr, swapThreshold, slippage] = await Promise.all([
       c.buyTaxBps(),
       c.sellTaxBps(),
@@ -131,7 +136,7 @@ async function refreshContractParams() {
     } else {
       setText('paramSlippage', '未设置 (旧版合约)', 'muted');
     }
-    const bnbBal = await p.getBalance(window.OPENCLAW_ADDRESS);
+    const bnbBal = await p.getBalance(window.INSUR_ADDRESS);
     setText('paramContractBNB', `${ethers.formatUnits(bnbBal, 18)} ${NATIVE_SYMBOL}`, 'mono');
     setText('paramsStatus', '合约参数已刷新', 'ok');
   } catch (e) {
@@ -224,7 +229,7 @@ async function connect() {
 }
 function getContract(readonly = false) {
   if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
-  return new ethers.Contract(window.OPENCLAW_ADDRESS, abi, readonly ? provider : signer);
+  return new ethers.Contract(window.INSUR_ADDRESS, abi, readonly ? provider : signer);
 }
 async function ensureRequiredNetwork() {
   const net = await provider.getNetwork();
@@ -253,7 +258,7 @@ async function ensureTokenContractReady() {
   if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
   const net = await provider.getNetwork();
   if (net.chainId !== REQUIRED_CHAIN_ID) throw new Error(`当前不是 ${NETWORK_NAME}，请先切换网络`);
-  const code = await provider.getCode(window.OPENCLAW_ADDRESS);
+  const code = await provider.getCode(window.INSUR_ADDRESS);
   if (!code || code === '0x') throw new Error(`该网络上未找到 ${TOKEN_SYMBOL} 合约，请确认钱包网络为 ${NETWORK_NAME}`);
 }
 async function waitForTx(tx, statusId) {
@@ -283,7 +288,7 @@ document.getElementById('addToken').onclick = async () => {
     if (!window.ethereum) throw new Error('未找到钱包环境');
     const ok = await window.ethereum.request({
       method: 'wallet_watchAsset',
-      params: { type: 'ERC20', options: { address: window.OPENCLAW_ADDRESS, symbol: TOKEN_SYMBOL, decimals: 18 } }
+      params: { type: 'ERC20', options: { address: window.INSUR_ADDRESS, symbol: TOKEN_SYMBOL, decimals: 18 } }
     });
     setText('status', ok ? `已请求添加 ${TOKEN_SYMBOL}，请在钱包确认` : `钱包未添加 ${TOKEN_SYMBOL}（用户取消或钱包不支持）`, ok ? 'ok' : 'bad');
   } catch (e) {
@@ -438,7 +443,7 @@ document.getElementById('checkExempt').onclick = async () => {
     const addr = document.getElementById('exemptAddress').value.trim();
     if (!ethers.isAddress(addr)) throw new Error('地址无效');
     const p = getStaticProvider();
-    const c = new ethers.Contract(window.OPENCLAW_ADDRESS, abi, p);
+    const c = new ethers.Contract(window.INSUR_ADDRESS, abi, p);
     const exempt = await c.isExcludedFromFee(addr);
     setText('exemptStatus', exempt ? `${shortAddr(addr)} 已免税` : `${shortAddr(addr)} 未免税`, exempt ? 'ok' : 'muted');
   } catch (e) {
