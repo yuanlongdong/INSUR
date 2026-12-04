@@ -66,6 +66,18 @@ describe("InsurFiToken insurance accounting", function () {
     assert.equal(await token.reservedPayouts(), ethers.parseEther("0.2"));
   });
 
+  it("does not double-count BNB received during the legacy router swap path", async function () {
+    const { token, owner, donor, claimant } = await fixture();
+    const routerAddress = await token.router();
+    const router = await ethers.getContractAt("MockRouter", routerAddress);
+    await router.connect(donor).fund({ value: ethers.parseEther("1") });
+    await token.connect(owner).setSwapTokensAtAmount(1n);
+    await token.connect(owner).transfer(await token.getAddress(), ethers.parseEther("1"));
+    await token.connect(claimant).transfer(await token.pair(), ethers.parseEther("1"));
+    assert.equal(await token.insurancePool(), ethers.parseEther("0.7"));
+    assert.equal(await ethers.provider.getBalance(await token.getAddress()), ethers.parseEther("0.7"));
+  });
+
   it("does not allow approval above the 30% formula", async function () {
     const { token, owner, claimant, donor } = await fixture();
     await token.connect(donor).fundInsurancePool({ value: ethers.parseEther("1") });
