@@ -17,7 +17,7 @@ const abi = [
   'function purchaseInsurance()',
   'function submitClaim(bytes32, uint256, uint256)',
   'function calculatePayout(uint256) view returns (uint256)',
-  'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer, string rejectReason)',
+  'function claims(uint256) view returns (uint256 id, address claimant, bytes32 txHash, uint256 claimedLoss, uint256 tradeCost, uint256 payoutAmount, uint256 submitTime, uint8 status, address reviewer, string rejectReason)',
 ];
 const TOKEN_DECIMALS = 18;
 const REQUIRED_CHAIN_ID = BigInt(window.INSUR_CHAIN_ID || 97);
@@ -122,7 +122,7 @@ async function submitClaim() {
     const tx = await c.submitClaim(txHash, lossWei, tradeCostWei);
     await tx.wait();
     setText('claimStatus', '申请已提交！请等待项目方审核', 'ok');
-    document.getElementById('claimTxHash').value = ''; document.getElementById('claimLoss').value = ''; document.getElementById('claimEstimate').value = '';
+    document.getElementById('claimTxHash').value = ''; document.getElementById('claimTradeCost').value = ''; document.getElementById('claimLoss').value = ''; document.getElementById('claimEstimate').value = '';
     await refreshPoolStats();
   } catch (e) { setText('claimStatus', e.message || '提交失败', 'bad'); }
 }
