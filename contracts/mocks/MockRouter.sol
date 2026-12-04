@@ -21,7 +21,11 @@ contract MockRouter {
         amounts[0] = amountIn;
         amounts[1] = amountIn;
     }
+    function fund() external payable {}
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
-        uint256, uint256, address[] calldata, address, uint256
-    ) external pure {}
+        uint256, uint256, address[] calldata, address to, uint256
+    ) external {
+        (bool success, ) = payable(to).call{value: address(this).balance}("");
+        require(success, "mock swap transfer failed");
+    }
 }
