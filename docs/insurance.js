@@ -30,6 +30,7 @@ let staticProvider;
 function setText(id, val, cls) { const el = document.getElementById(id); if (!el) return; el.textContent = val; if (cls) el.className = cls; }
 function getStaticProvider() { if (!staticProvider) staticProvider = new ethers.JsonRpcProvider(CHAIN_RPC_URL); return staticProvider; }
 function getContract(readonly) {
+  if (!window.INSUR_ADDRESS) throw new Error('InsurFi 尚未部署，链上功能暂不可用');
   if (readonly) return new ethers.Contract(window.INSUR_ADDRESS, abi, getStaticProvider());
   if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
   return new ethers.Contract(window.INSUR_ADDRESS, abi, signer || provider);
@@ -122,10 +123,14 @@ async function submitClaim() {
 }
 document.getElementById('connectWallet').onclick = async () => { try { await connectWallet(); } catch (e) { setText('walletStatus', e.message, 'bad'); } };
 document.getElementById('connectWallet2').onclick = async () => { try { await connectWallet(); } catch (e) { setText('walletStatus', e.message, 'bad'); } };
-document.getElementById('buyToken').onclick = () => { window.open(`https://pancakeswap.finance/swap?outputCurrency=${window.INSUR_ADDRESS}`, '_blank'); };
-document.getElementById('viewContract').onclick = () => { window.open(`${EXPLORER_BASE}/token/${window.INSUR_ADDRESS}`, '_blank'); };
+document.getElementById('buyToken').onclick = () => { if (!window.INSUR_ADDRESS) return setText('walletStatus', 'InsurFi 尚未部署，暂不能买入', 'bad'); window.open(`https://pancakeswap.finance/swap?outputCurrency=${window.INSUR_ADDRESS}`, '_blank'); };
+document.getElementById('viewContract').onclick = () => { if (!window.INSUR_ADDRESS) return setText('walletStatus', '尚无已部署的合约地址', 'bad'); window.open(`${EXPLORER_BASE}/token/${window.INSUR_ADDRESS}`, '_blank'); };
 document.getElementById('purchaseBtn').onclick = purchaseInsurance;
 document.getElementById('refreshPolicy').onclick = refreshPolicy;
 document.getElementById('calcEstimate').onclick = calcEstimate;
 document.getElementById('submitClaim').onclick = submitClaim;
 refreshPoolStats();
+// Keep all on-chain actions unavailable until a verified deployment address is configured.
+if (window.INSUR_ADDRESS) {
+  ['connectWallet','connectWallet2','buyToken','viewContract'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+}
