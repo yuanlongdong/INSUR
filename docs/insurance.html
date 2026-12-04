@@ -76,12 +76,13 @@
       <a href="./developer.html">开发者控制台</a>
     </div>
     <section class="card hero">
-      <div class="badge">🛡️ BSC 首个交易者亏损保险</div>
+      <div class="badge">🛡️ 交易者亏损保险（开发阶段）</div>
       <h1>INSUR·交易亏损险</h1>
+      <p class="status bad">项目尚未部署到区块链。钱包连接、投保、赔付和交易入口暂不可用。</p>
       <p>持币即投保，交易亏损可赔付。<br/>让每一次交易，都有兜底的勇气。</p>
       <div class="row" style="justify-content:center; margin-top:20px;">
-        <button id="connectWallet">连接钱包</button>
-        <button id="buyToken" class="secondary">去 PancakeSwap 买入</button>
+        <button id="connectWallet" disabled>尚未部署</button>
+        <button id="buyToken" class="secondary" disabled>部署后开放交易</button>
       </div>
       <p id="walletStatus" class="status muted"></p>
     </section>
@@ -229,8 +230,8 @@
       <h2>🚀 开始你的安全交易之旅</h2>
       <p class="muted">INSUR，不是不亏，是亏了有人兜底。</p>
       <div class="row" style="justify-content:center; margin-top:16px;">
-        <button id="connectWallet2">连接钱包开始</button>
-        <button id="viewContract" class="secondary">查看合约</button>
+        <button id="connectWallet2" disabled>尚未部署</button>
+        <button id="viewContract" class="secondary" disabled>暂无合约地址</button>
       </div>
     </section>
   </main>
