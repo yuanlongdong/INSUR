@@ -34,7 +34,7 @@ async function main() {
   console.log('Buy Tax:', buyTaxBps, 'bps (', buyTaxBps / 100, '%)');
   console.log('Sell Tax:', sellTaxBps, 'bps (', sellTaxBps / 100, '%)');
 
-  const OpenClaw = await hre.ethers.getContractFactory('OPENCLAW');
+  const OpenClaw = await hre.ethers.getContractFactory('INSUR');
   const token = await OpenClaw.deploy(
     ROUTER_MAINNET,
     treasuryAddress,
@@ -54,14 +54,14 @@ async function main() {
   cfg = cfg.replace(
     /const MAINNET = \{[\s\S]*?\};/,
     `const MAINNET = {\n` +
-      `    OPENCLAW_ADDRESS: '${address}',\n` +
-      `    OPENCLAW_SYMBOL: 'INSUR',\n` +
-      `    OPENCLAW_CHAIN_ID: 56,\n` +
-      `    OPENCLAW_CHAIN_NAME: 'BNB Smart Chain',\n` +
-      `    OPENCLAW_RPC_URL: 'https://bsc-dataseed.binance.org',\n` +
-      `    OPENCLAW_EXPLORER: 'https://bscscan.com',\n` +
-      `    OPENCLAW_NATIVE_SYMBOL: 'BNB',\n` +
-      `    OPENCLAW_OWNER: '${deployer.address}',\n` +
+      `    INSUR_ADDRESS: '${address}',\n` +
+      `    INSUR_SYMBOL: 'INSUR',\n` +
+      `    INSUR_CHAIN_ID: 56,\n` +
+      `    INSUR_CHAIN_NAME: 'BNB Smart Chain',\n` +
+      `    INSUR_RPC_URL: 'https://bsc-dataseed.binance.org',\n` +
+      `    INSUR_EXPLORER: 'https://bscscan.com',\n` +
+      `    INSUR_NATIVE_SYMBOL: 'BNB',\n` +
+      `    INSUR_OWNER: '${deployer.address}',\n` +
       `    BSCSCAN_API_KEY: ''\n` +
       `  };`
   );
