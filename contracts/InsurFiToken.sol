@@ -193,7 +193,7 @@ contract InsurFiToken is ERC20, Ownable {
         return insurancePool - reservedPayouts;
     }
     function purchaseInsurance() external {
-        require(balanceOf(msg.sender) >= minHoldForInsurance, '持仓不足，无法投保');
+        require(balanceOf(msg.sender) >= minHoldForInsurance, unicode"持仓不足，无法投保");
         Policy storage p = policies[msg.sender];
         if (!p.active) {
             p.holder = msg.sender;
@@ -212,14 +212,14 @@ contract InsurFiToken is ERC20, Ownable {
         return true;
     }
     function submitClaim(bytes32 txHash, uint256 claimedLoss, uint256 tradeCost) external {
-        require(isInsured(msg.sender), '未投保或保单未生效');
-        require(!usedTxHashes[txHash], '该交易已申请过赔付');
-        require(claimedLoss > 0, '亏损额不能为0');
-        require(tradeCost > 0, '交易成本不能为0');
-        require(claimedLoss * 10_000 >= tradeCost * deductibleBps, '亏损比例未达到门槛');
+        require(isInsured(msg.sender), unicode"未投保或保单未生效");
+        require(!usedTxHashes[txHash], unicode"该交易已申请过赔付");
+        require(claimedLoss > 0, unicode"亏损额不能为0");
+        require(tradeCost > 0, unicode"交易成本不能为0");
+        require(claimedLoss * 10_000 >= tradeCost * deductibleBps, unicode"亏损比例未达到门槛");
         Policy storage p = policies[msg.sender];
         if (p.lastClaimTime > 0) {
-            require(block.timestamp >= p.lastClaimTime + claimCooldown, '赔付冷却期内，请稍后再试');
+            require(block.timestamp >= p.lastClaimTime + claimCooldown, unicode"赔付冷却期内，请稍后再试");
         }
         uint256 claimId = totalClaims++;
         claims[claimId] = Claim({
@@ -239,13 +239,13 @@ contract InsurFiToken is ERC20, Ownable {
     }
     function approveClaim(uint256 claimId, uint256 payoutAmount) external onlyOwner {
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Pending, '申请状态不正确');
-        require(payoutAmount > 0, '赔付金额不能为0');
-        require(payoutAmount <= maxPayoutPerClaim, '超过单次赔付上限');
+        require(c.status == ClaimStatus.Pending, unicode"申请状态不正确");
+        require(payoutAmount > 0, unicode"赔付金额不能为0");
+        require(payoutAmount <= maxPayoutPerClaim, unicode"超过单次赔付上限");
         uint256 formulaLimit = (c.claimedLoss * payoutRatioBps) / 10_000;
         if (formulaLimit > maxPayoutPerClaim) formulaLimit = maxPayoutPerClaim;
-        require(payoutAmount <= formulaLimit, '超过规则计算赔付额');
-        require(payoutAmount <= availableInsurancePool(), '保险池可用余额不足');
+        require(payoutAmount <= formulaLimit, unicode"超过规则计算赔付额");
+        require(payoutAmount <= availableInsurancePool(), unicode"保险池可用余额不足");
         reservedPayouts += payoutAmount;
         c.status = ClaimStatus.Approved;
         c.payoutAmount = payoutAmount;
@@ -255,7 +255,7 @@ contract InsurFiToken is ERC20, Ownable {
 
     function cancelApprovedClaim(uint256 claimId, string calldata reason) external onlyOwner {
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Approved, '申请状态不正确');
+        require(c.status == ClaimStatus.Approved, unicode"申请状态不正确");
         reservedPayouts -= c.payoutAmount;
         c.status = ClaimStatus.Rejected;
         c.reviewer = msg.sender;
@@ -265,7 +265,7 @@ contract InsurFiToken is ERC20, Ownable {
     }
     function rejectClaim(uint256 claimId, string calldata reason) external onlyOwner {
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Pending, '申请状态不正确');
+        require(c.status == ClaimStatus.Pending, unicode"申请状态不正确");
         c.status = ClaimStatus.Rejected;
         c.reviewer = msg.sender;
         c.rejectReason = reason;
@@ -275,9 +275,9 @@ contract InsurFiToken is ERC20, Ownable {
     function payoutClaim(uint256 claimId) external onlyOwner {
         require(!payoutInProgress, 'payout in progress');
         Claim storage c = claims[claimId];
-        require(c.status == ClaimStatus.Approved, '申请未通过审核');
+        require(c.status == ClaimStatus.Approved, unicode"申请未通过审核");
         uint256 amount = c.payoutAmount;
-        require(amount <= reservedPayouts && amount <= insurancePool, '预留资金不足');
+        require(amount <= reservedPayouts && amount <= insurancePool, unicode"预留资金不足");
         payoutInProgress = true;
         c.status = ClaimStatus.Paid;
         reservedPayouts -= amount;
